@@ -1,8 +1,10 @@
 # Image Flow Studio
 
-私人工作流式 AI 图像/视频生成网站，实现自 `计划书.docx` 的 MVP+ 版本。
+> ⚠️ **早期开发版本** — 项目尚未完成，大部分 AI 模型接口未经过实际测试，功能可能存在缺失或不稳定。仅供开发和预览用途。
 
-## 已实现
+私人工作流式 AI 图像/视频生成网站，基于 `计划书.docx` 的 MVP 原型。
+
+## 当前进度
 
 - Next.js + TypeScript + Tailwind 三栏工作台
 - React Flow 节点画布、拖拽、缩放、连线、MiniMap
@@ -18,6 +20,15 @@
 - Prisma + PostgreSQL 数据模型：users、settings、projects、assets、nodes、edges、runs、templates
 - 后端生成代理：前端只提交生成节点 ID，后端解析上游图谱后调用 provider
 - 无 API Key 时可生成本地 mock 图片或视频任务占位，方便先验收工作流
+
+## 待完成
+
+- [ ] 接入真实 AI 模型进行端到端测试（豆包、即梦、可灵等国内模型尚未验证）
+- [ ] 完善错误处理与 API 异常重试
+- [ ] 用户登录与权限系统
+- [ ] 数据库迁移到 PostgreSQL（当前仅本地开发环境）
+- [ ] 移动端适配
+- [ ] 单元测试与 E2E 测试
 
 ## 运行
 
@@ -56,7 +67,7 @@ APP_SECRET="local-dev-change-me-before-public-deploy"
 
 ## 验证
 
-已执行：
+局部功能已验证（通过浏览器）：
 
 ```bash
 npx prisma generate
@@ -64,4 +75,5 @@ npm run lint
 npm run build
 ```
 
-并在 `http://localhost:3000` 通过浏览器验证了教程弹窗、模板面板和 API 调用设置面板。
+- ✅ 教程弹窗、模板面板、API 设置面板基本可用
+- ⚠️ 真实 AI 模型调用（图像生成、视频生成等）尚未完整测试
