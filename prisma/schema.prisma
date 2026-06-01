@@ -1,0 +1,131 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String     @id @default(cuid())
+  username     String     @unique
+  passwordHash String?
+  createdAt    DateTime   @default(now())
+  settings     Setting?
+  projects     Project[]
+  templates    Template[]
+}
+
+model Setting {
+  id                    String   @id @default(cuid())
+  userId                String   @unique
+  volcApiKeyCiphertext  String?
+  volcApiKeyIv          String?
+  volcApiKeyTag         String?
+  volcApiKeyPreview     String?
+  customApiBaseUrl      String   @default("https://api.openai.com/v1")
+  customApiKeyCiphertext String?
+  customApiKeyIv        String?
+  customApiKeyTag       String?
+  customApiKeyPreview   String?
+  defaultSize           String   @default("1024x1024")
+  defaultQuality        String   @default("standard")
+  defaultOutputs        Int      @default(1)
+  dailyQuota            Int      @default(50)
+  defaultParams         Json?
+  modelCards            Json?
+  workflows             Json?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Project {
+  id              String         @id @default(cuid())
+  userId          String
+  name            String
+  description     String?
+  defaultSettings Json?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  user            User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  assets          Asset[]
+  nodes           WorkflowNode[]
+  edges           WorkflowEdge[]
+  runs            Run[]
+  templates       Template[]
+}
+
+model Asset {
+  id        String   @id @default(cuid())
+  projectId String
+  runId     String?
+  type      String   @default("upload")
+  filename  String
+  path      String
+  thumbPath String
+  mime      String
+  width     Int
+  height    Int
+  size      Int
+  enabled   Boolean  @default(true)
+  favorite  Boolean  @default(false)
+  metadata  Json?
+  createdAt DateTime @default(now())
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  run       Run?     @relation(fields: [runId], references: [id], onDelete: SetNull)
+}
+
+model WorkflowNode {
+  id        String   @id
+  projectId String
+  type      String
+  positionX Float
+  positionY Float
+  data      Json
+  status    String   @default("idle")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  runs      Run[]
+}
+
+model WorkflowEdge {
+  id           String   @id
+  projectId    String
+  sourceNodeId String
+  targetNodeId String
+  edgeType     String   @default("reference")
+  data         Json?
+  createdAt    DateTime @default(now())
+  project      Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model Run {
+  id           String         @id @default(cuid())
+  projectId    String
+  nodeId       String
+  status       String         @default("queued")
+  requestJson  Json
+  responseJson Json?
+  cost         Float?
+  error        String?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  project      Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  node         WorkflowNode   @relation(fields: [nodeId], references: [id], onDelete: Cascade)
+  assets       Asset[]
+}
+
+model Template {
+  id             String   @id @default(cuid())
+  userId         String
+  projectId      String?
+  name           String
+  graphJson      Json
+  previewAssetId String?
+  createdAt      DateTime @default(now())
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project        Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+}
